@@ -94,16 +94,7 @@ def set_configs():
     pytest_pyodide_config.set_flags(
         "chrome",
         pytest_pyodide_config.get_flags("chrome")
-        + [
-            "--enable-features=WebAssemblyExperimentalJSPI",
-            "--enable-experimental-webassembly-features",
-        ],
-    )
-
-    pytest_pyodide_config.set_flags(
-        "node",
-        pytest_pyodide_config.get_flags("node")
-        + ["--experimental-wasm-stack-switching"],
+        + ["--enable-features=WebAssemblyExperimentalJSPI"],
     )
 
     pytest_pyodide_config.set_load_pyodide_script(
