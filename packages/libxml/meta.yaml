@@ -1,12 +1,12 @@
 package:
   name: libxml
-  version: 2.9.10
+  version: 2.15.4
   tag:
     - library
     - static_library
 source:
-  sha256: aafee193ffb8fe0c82d4afef6ef91972cbaf5feea100edc2f262750611b4be1f
-  url: http://xmlsoft.org/sources/libxml2-2.9.10.tar.gz
+  sha256: 98087fd181d9070724f3fbc65c7377db03038eb92bd882374daff44940138821
+  url: https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.4.tar.xz
 
 requirements:
   host:
@@ -21,12 +21,11 @@ build:
         --disable-dependency-tracking \
         --disable-shared \
         --without-python \
-        --with-iconv="${WASM_LIBRARY_DIR}/lib" \
-        --with-zlib="${WASM_LIBRARY_DIR}/lib" \
-        --with-lzma="no" \
+        --with-iconv="${WASM_LIBRARY_DIR}" \
+        --with-zlib="${WASM_LIBRARY_DIR}" \
         --prefix=${WASM_LIBRARY_DIR}
     emmake make -j ${PYODIDE_JOBS:-3}
     emmake make install
 about:
-  home: https://github.com/GNOME/libxml2
+  home: https://gitlab.gnome.org/GNOME/libxml2
   license: MIT

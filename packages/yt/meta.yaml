@@ -1,11 +1,11 @@
 package:
   name: yt
-  version: 4.4.0
+  version: 4.4.4
   top-level:
     - yt
 source:
-  url: https://files.pythonhosted.org/packages/95/3d/83c89a1afb13b7baff5769b572a36528ce4b8aa047215a73412a3a57f74b/yt-4.4.0.tar.gz
-  sha256: 0e15df9cb21abe582f8128bf0705a3bc0f4805f97efd6b4f883073703941c0d5
+  url: https://files.pythonhosted.org/packages/source/y/yt/yt-4.4.4.tar.gz
+  sha256: 4be5142ca9a7654d9ba63529a1456a6389e7e66685aa4013758ed8b254308452
   patches:
     - patches/skip-openmp.patch
 requirements:

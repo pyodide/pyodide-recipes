@@ -1,0 +1,28 @@
+package:
+  name: mysqlclient
+  version: 2.3.1
+  top-level:
+    - MySQLdb
+
+source:
+  url: https://files.pythonhosted.org/packages/source/m/mysqlclient/mysqlclient-2.3.1.tar.gz
+  sha256: c07e1b83b530fd6c5888259f36afad1980d21fcb33ba97384650dd23c8f73ea8
+
+requirements:
+  host:
+    - libopenssl
+    - libmariadb
+
+test:
+  imports:
+    - MySQLdb
+    - MySQLdb._mysql
+
+about:
+  home: https://github.com/PyMySQL/mysqlclient
+  PyPI: https://pypi.org/project/mysqlclient
+  summary: Python interface to MySQL backed by MariaDB Connector/C
+  license: GPL-2.0-or-later
+extra:
+  recipe-maintainers:
+    - ryanking13
