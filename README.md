@@ -16,7 +16,7 @@ Collections of package recipes for Pyodide
 > If you need a package that doesn't yet publish Pyodide wheels, consider reaching out to the
 > package maintainers first.
 
-> Note: Use Python 3.14 or upper to run the following commands.
+> Note: Use Python 3.15 to run the following commands.
 
 To add a new package, create a package recipe in the `packages` directory.
 
