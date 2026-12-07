@@ -30,6 +30,9 @@ requirements:
     # ImportError: The 'wheel.bdist_wheel' module has been removed.
     # Please update your setuptools to v70.1 or later.
     - wheel < 0.46.1
+    # scikit-build 1.0 is a shim over scikit-build-core and removed
+    # skbuild.cmaker.CMaker, which opencv-python's setup.py uses.
+    - scikit-build < 1
 build:
   cxxflags: |
     -s USE_ZLIB=1
