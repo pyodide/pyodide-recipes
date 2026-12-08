@@ -1,0 +1,19 @@
+package:
+  name: pizzlies
+  version: 0.3.0
+  top-level:
+    - pizzlies
+source:
+  url: https://files.pythonhosted.org/packages/py3/p/pizzlies/pizzlies-0.3.0-py3-none-any.whl
+  sha256: 709898c1e911f03949796aedb331ee56c43242bbea2ef0cd359e9ba4f993d993
+requirements:
+  run:
+    - narwhals
+about:
+  home: https://github.com/narwhals-dev/narwhals/tree/main/packages/pizzlies
+  PyPI: https://pypi.org/project/pizzlies
+  summary: Pure-Python eager dataframes on dicts of lists, with the Narwhals API
+  license: MIT
+extra:
+  recipe-maintainers:
+    - MarcoGorelli
