@@ -13,7 +13,6 @@ source:
   patches:
     - patches/0002-Hardcode-font-cache-path.patch
     - patches/0003-Pyodide-webagg-backend.patch
-    - patches/0005-Use-system-freetype.patch
 
 build:
   # default_library=static: the vendored text-layout subprojects (harfbuzz,
