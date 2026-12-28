@@ -1,11 +1,11 @@
 package:
   name: docutils
-  version: "0.23"
+  version: 0.23.2
   top-level:
     - docutils
 source:
-  sha256: 25d013af9bf23bc1c7b2b093dff4208166c53a94786c9e447808335ef1185fea
-  url: https://files.pythonhosted.org/packages/py3/d/docutils/docutils-0.23-py3-none-any.whl
+  sha256: 6a1fd7a2f948c0f79c004e7667a1e33a7bd201c3eacdcdede797bf5d5ac23d57
+  url: https://files.pythonhosted.org/packages/py3/d/docutils/docutils-0.23.2-py3-none-any.whl
 about:
   home: https://docutils.sourceforge.io/
   PyPI: https://pypi.org/project/docutils
