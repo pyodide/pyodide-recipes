@@ -20,7 +20,6 @@ todo_runtime_warning = "TODO runtime warning not shown"
 
 
 tests_to_mark = [
-    ("io/tests/test_fortran\\.py", skip, "test module removed: uses Fortran extension not built for WASM"),
     # scipy/_lib/tests
     (
         "test__threadsafety.py::test_parallel_threads",
