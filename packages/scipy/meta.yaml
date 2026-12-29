@@ -89,7 +89,6 @@ test:
     - scipy.linalg.lapack
     - scipy.linalg.cython_lapack
     - scipy.linalg.interpolative
-    - scipy.misc
     - scipy.ndimage
     - scipy.optimize
     - scipy.signal
