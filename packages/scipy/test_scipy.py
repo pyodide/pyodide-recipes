@@ -55,8 +55,6 @@ _scipy_test_packages = ["pytest", "scipy", "micropip"] + (
 @pytest.mark.driver_timeout(40)
 @run_in_pyodide(packages=_scipy_test_packages)
 async def test_scipy_pytest(selenium):
-    from unittest import mock
-
     import pytest
 
     import micropip
@@ -64,17 +62,16 @@ async def test_scipy_pytest(selenium):
     await micropip.install("hypothesis")
 
     def runtest(module, filter):
-        with mock.patch("os._exit"):
-            result = pytest.main(
-                [
-                    "--pyargs",
-                    f"scipy.{module}",
-                    "--continue-on-collection-errors",
-                    "-vv",
-                    "-k",
-                    filter,
-                ]
-            )
+        result = pytest.main(
+            [
+                "--pyargs",
+                f"scipy.{module}",
+                "--continue-on-collection-errors",
+                "-vv",
+                "-k",
+                filter,
+            ]
+        )
         assert result == 0
 
     runtest("stats.tests.test_multivariate", "haar")
