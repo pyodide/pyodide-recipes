@@ -12,25 +12,6 @@ source:
   sha256: d9f9349a37047c6d1d74656550c26e6b19142b87084342a0806578bf261e89df
 build:
   vendor-sharedlib: true
-  # NumPy 2.1 disabled visibility for symbols outside of extension modules
-  # by default, so this breaks SciPy tests from modules that use f2py to
-  # build because they rely on the visibility of symbols in NumPy. This flag
-  # is currently used as a stop-gap measure. For more information, please see
-  # 1. https://github.com/numpy/numpy/pull/26286, and
-  # 2. https://github.com/numpy/numpy/pull/26103.
-  cflags: |
-    -DNPY_API_SYMBOL_ATTRIBUTE=__attribute__((visibility("default")))
-    -I$(WASM_LIBRARY_DIR)/include
-    -Wno-return-type
-    -fvisibility=default
-  cxxflags: |
-    -fwasm-exceptions
-    -fvisibility=default
-  ldflags: |
-    -L$(NUMPY_LIB)/core/lib/
-    -L$(NUMPY_LIB)/random/lib/
-    -fwasm-exceptions
-
   # Exclude tests via Meson's install tags functionality.
   # unvendor-tests is automatically set to false by the CI SciPy trigger, so
   # that when we want to test SciPy, we retain the tests inside the wheel
