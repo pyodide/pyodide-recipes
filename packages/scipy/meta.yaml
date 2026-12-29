@@ -11,7 +11,7 @@ source:
   url: https://files.pythonhosted.org/packages/source/s/scipy/scipy-2.0.0rc1.tar.gz
   sha256: d9f9349a37047c6d1d74656550c26e6b19142b87084342a0806578bf261e89df
   patches:
-    - patches/0001-Remove-the-WASM-garbage-collection-and-exit-workarounds.patch
+    - patches/0001-Remove-WASM-garbage-collection-and-exit-workarounds.patch
 build:
   vendor-sharedlib: true
   # Exclude tests via Meson's install tags functionality.
