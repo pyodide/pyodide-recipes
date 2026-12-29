@@ -1,7 +1,4 @@
-import random
 import re
-import sys
-import threading
 
 import pytest
 
@@ -23,7 +20,6 @@ todo_runtime_warning = "TODO runtime warning not shown"
 
 
 tests_to_mark = [
-    ("test_odeint_jac\\.py", skip, "test module removed: uses Fortran extension not built for WASM"),
     ("io/tests/test_fortran\\.py", skip, "test module removed: uses Fortran extension not built for WASM"),
     # scipy/_lib/tests
     (
@@ -262,51 +258,6 @@ tests_to_mark = [
     # many
     (".*test_concurrency.*", xfail, thread_msg),
 ]
-
-
-# The WASM plumbing below (the get_native_id stub, the gc_collect_harder no-op,
-# and the exit status handling) has been upstreamed into SciPy's own conftest.p
-# TODO before merging: update to SciPy 2.0.0 and remove
-
-
-def pytest_configure(config):
-    # threading.get_native_id is not available without OS thread support in
-    # the WebAssembly runtime. A number of tests (and helpers) reach for it
-    # even when not doing anything genuinely threaded, so we provide a stub.
-    if not hasattr(threading, "get_native_id"):
-        threading.get_native_id = lambda: random.randint(0, 10000)
-
-    # pytest's gc_collect_harder forces a GC pass during cleanup, which can
-    # cause a fatal error from C-extension destructors under WASM. We have it
-    # as a no-op so that pytest can finish and print its summary. Refer to
-    # pytest_unconfigure below for how we then hand the real exit status back
-    # to Node.js.
-    try:
-        import _pytest.unraisableexception
-        _pytest.unraisableexception.gc_collect_harder = lambda *args, **kwargs: None
-    except (ImportError, AttributeError):
-        pass
-
-
-# Node.js reports a non-zero exit code if the interpreter hits a fatal error
-# while finalizing (some SciPy C-extension destructors do, under WASM), even
-# when every test passes. To hand Node.js the real pytest status, we stash it
-# in pytest_sessionfinish (which runs after the summary is printed) and then,
-# in pytest_unconfigure, exit via os._exit before interpreter finalization runs.
-_EMSCRIPTEN_EXIT_STATUS = 0
-
-
-@pytest.hookimpl(trylast=True)
-def pytest_sessionfinish(session, exitstatus):
-    global _EMSCRIPTEN_EXIT_STATUS
-    _EMSCRIPTEN_EXIT_STATUS = int(exitstatus)
-
-
-def pytest_unconfigure(config):
-    import os
-    sys.stdout.flush()
-    sys.stderr.flush()
-    os._exit(_EMSCRIPTEN_EXIT_STATUS)
 
 
 def pytest_collection_modifyitems(config, items):
