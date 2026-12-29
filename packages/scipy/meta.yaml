@@ -1,6 +1,6 @@
 package:
   name: scipy
-  version: 1.18.1
+  version: 2.0.0rc1
   tag:
     - min-scipy-stack
     - cross-build
@@ -18,12 +18,12 @@ package:
 # subroutine. Try deleting it.
 
 source:
-  url: https://files.pythonhosted.org/packages/source/s/scipy/scipy-1.18.1.tar.gz
-  sha256: 52c4b7422442aba924d03ad4019852b08a92e64ea187b933135687bfe2747307
   patches:
     # NOTE: Drop both of these patches with SciPy v1.19/2.0
     - patches/0001-Fix-gees-calls.patch
     - patches/0002-Fix-signatures-for-getrf-getri-and-trlib-dlagtm.patch
+  url: https://files.pythonhosted.org/packages/source/s/scipy/scipy-2.0.0rc1.tar.gz
+  sha256: d9f9349a37047c6d1d74656550c26e6b19142b87084342a0806578bf261e89df
 build:
   vendor-sharedlib: true
   # NumPy 2.1 disabled visibility for symbols outside of extension modules
