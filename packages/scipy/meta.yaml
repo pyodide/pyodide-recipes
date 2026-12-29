@@ -42,6 +42,7 @@ build:
     build-dir=build
     setup-args=-Dblas=blis
     setup-args=-Dlapack=semicolon-lapack
+    setup-args=-Dconfig-output=portable
   script: |
     set -x
 
