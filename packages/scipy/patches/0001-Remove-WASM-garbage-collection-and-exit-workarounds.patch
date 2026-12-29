@@ -1,11 +1,12 @@
-From 75b1a0812bbbb03844cae6fc3b12e5f8065a56ac Mon Sep 17 00:00:00 2001
+From 6704aa40beacd19c01b0b58d068a36b42323db09 Mon Sep 17 00:00:00 2001
 From: Agriya Khetarpal <74401230+agriyakhetarpal@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 09:03:22 +0530
 Subject: [PATCH] Remove the WASM garbage collection and exit workarounds
 
 ---
- scipy/conftest.py | 33 ---------------------------------
- 1 file changed, 33 deletions(-)
+ scipy/conftest.py           | 33 ---------------------------------
+ scipy/special/_testutils.py |  7 +++----
+ 2 files changed, 3 insertions(+), 37 deletions(-)
 
 diff --git a/scipy/conftest.py b/scipy/conftest.py
 index 8b41a39aa3d..df61762e3e3 100644
@@ -58,6 +59,30 @@ index 8b41a39aa3d..df61762e3e3 100644
  @pytest.fixture(scope="function", autouse=True)
  def check_fpu_mode(request):
      """
+diff --git a/scipy/special/_testutils.py b/scipy/special/_testutils.py
+index 3ff4130dc3e..3a3f2f99746 100644
+--- a/scipy/special/_testutils.py
++++ b/scipy/special/_testutils.py
+@@ -1,6 +1,5 @@
+ import os
+ import functools
+-import operator
+ from scipy._external.packaging_version import version
+ 
+ import numpy as np
+@@ -174,9 +173,9 @@ class FuncData:
+ 
+     def check(self, data=None, dtype=None, dtypes=None):
+         """Check the special function against the data."""
+-        __tracebackhide__ = operator.methodcaller(
+-            'errisinstance', AssertionError
+-        )
++        # avoid operator.methodcaller (python/cpython#156762)
++        def __tracebackhide__(excinfo):
++            return excinfo.errisinstance(AssertionError)
+ 
+         if self.knownfailure:
+             pytest.xfail(reason=self.knownfailure)
 -- 
 2.55.0
 
