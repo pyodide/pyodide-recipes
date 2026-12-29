@@ -8,10 +8,6 @@ package:
     - scipy
 
 source:
-  patches:
-    # NOTE: Drop both of these patches with SciPy v1.19/2.0
-    - patches/0001-Fix-gees-calls.patch
-    - patches/0002-Fix-signatures-for-getrf-getri-and-trlib-dlagtm.patch
   url: https://files.pythonhosted.org/packages/source/s/scipy/scipy-2.0.0rc1.tar.gz
   sha256: d9f9349a37047c6d1d74656550c26e6b19142b87084342a0806578bf261e89df
 build:
