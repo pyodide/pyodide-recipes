@@ -1,18 +1,18 @@
-From 6704aa40beacd19c01b0b58d068a36b42323db09 Mon Sep 17 00:00:00 2001
+From 2c93f90aa6e83a22637f2be5346cc4542e6952aa Mon Sep 17 00:00:00 2001
 From: Agriya Khetarpal <74401230+agriyakhetarpal@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 09:03:22 +0530
 Subject: [PATCH] Remove the WASM garbage collection and exit workarounds
 
 ---
- scipy/conftest.py           | 33 ---------------------------------
+ scipy/conftest.py           | 40 -------------------------------------
  scipy/special/_testutils.py |  7 +++----
- 2 files changed, 3 insertions(+), 37 deletions(-)
+ 2 files changed, 3 insertions(+), 44 deletions(-)
 
 diff --git a/scipy/conftest.py b/scipy/conftest.py
-index 8b41a39aa3d..df61762e3e3 100644
+index 8b41a39aa3d..a138d6a696d 100644
 --- a/scipy/conftest.py
 +++ b/scipy/conftest.py
-@@ -119,17 +119,6 @@ def pytest_configure(config):
+@@ -119,24 +119,6 @@ def pytest_configure(config):
          if not hasattr(threading, "get_native_id"):
              threading.get_native_id = lambda: random.randint(0, 10000)
  
@@ -27,10 +27,17 @@ index 8b41a39aa3d..df61762e3e3 100644
 -        except (ImportError, AttributeError):
 -            pass
 -
-         # Drop when https://github.com/joblib/threadpoolctl/pull/201 makes it to
-         # a threadpoolctl release
-         config.addinivalue_line(
-@@ -187,28 +176,6 @@ def pytest_runtest_setup(item):
+-        # Drop when https://github.com/joblib/threadpoolctl/pull/201 makes it to
+-        # a threadpoolctl release
+-        config.addinivalue_line(
+-            "filterwarnings",
+-            "ignore:JsProxy.as_object_map:RuntimeWarning",
+-        )
+-
+ 
+ def pytest_runtest_setup(item):
+     mark = item.get_closest_marker("xslow")
+@@ -187,28 +169,6 @@ def pytest_runtest_setup(item):
                      return
  
  
