@@ -7,16 +7,6 @@ package:
   top-level:
     - scipy
 
-# See extra explanation in info.md
-#
-# For future reference: if you see the following errors:
-#   Declaration error: adjustable dimension on non-argument
-# or:
-#   nonconstant array size
-# you are trying to compile code that isn't written to the fortran 77 standard.
-# The line number in the error points to the last line of the problematic
-# subroutine. Try deleting it.
-
 source:
   patches:
     # NOTE: Drop both of these patches with SciPy v1.19/2.0
