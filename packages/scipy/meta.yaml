@@ -22,7 +22,6 @@ build:
     -DNPY_API_SYMBOL_ATTRIBUTE=__attribute__((visibility("default")))
     -I$(WASM_LIBRARY_DIR)/include
     -Wno-return-type
-    -DUNDERSCORE_G77
     -fvisibility=default
   cxxflags: |
     -fwasm-exceptions
