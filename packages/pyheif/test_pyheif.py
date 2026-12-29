@@ -7,6 +7,7 @@ DEMO_PATH = pathlib.Path(__file__).parent / "test_data"
 SAMPLE_IMAGE = base64.b64encode(
     (DEMO_PATH / "tree-with-transparency.heic").read_bytes()
 )
+GRID_IMAGE = base64.b64encode((DEMO_PATH / "grid.heic").read_bytes())
 
 
 def test_read(selenium):
@@ -26,3 +27,21 @@ def test_read(selenium):
         assert heif_file.bit_depth == 8
 
     _test_read_inner(selenium, SAMPLE_IMAGE)
+
+
+def test_grid_image(selenium):
+    @run_in_pyodide(packages=["pyheif"])
+    def _test_grid_image_inner(selenium, image_base64):
+        import base64
+
+        with open("grid.heic", "wb") as f:
+            f.write(base64.b64decode(image_base64))
+
+        import pyheif
+
+        heif_file = pyheif.read("grid.heic")
+        assert heif_file.mode == "RGB"
+        assert heif_file.size == (16, 16)
+        assert len(heif_file.data) == heif_file.stride * 16
+
+    _test_grid_image_inner(selenium, GRID_IMAGE)

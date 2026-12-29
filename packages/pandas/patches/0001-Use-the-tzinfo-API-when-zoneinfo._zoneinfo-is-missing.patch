@@ -1,0 +1,41 @@
+From 72d3165c4848a622938d451507ccc4a98631aae8 Mon Sep 17 00:00:00 2001
+From: Agriya Khetarpal <74401230+agriyakhetarpal@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 02:56:33 +0530
+Subject: [PATCH] Use the tzinfo API when zoneinfo._zoneinfo is missing
+
+Pyodide 314.0.3 and later do not ship zoneinfo/_zoneinfo.py, and the C
+ZoneInfo type does not expose the transition data that the fast path
+reads. get_zoneinfo_twin() now returns None in that case, so every zone
+takes the tzinfo API path, as ZoneInfo.from_file zones already do.
+---
+ pandas/_libs/tslibs/timezones.pyx | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/pandas/_libs/tslibs/timezones.pyx b/pandas/_libs/tslibs/timezones.pyx
+index 1c462d3..19ae97a 100644
+--- a/pandas/_libs/tslibs/timezones.pyx
++++ b/pandas/_libs/tslibs/timezones.pyx
+@@ -5,7 +5,12 @@ from datetime import (
+ )
+ import pickle
+ import zoneinfo
+-from zoneinfo._zoneinfo import ZoneInfo as _ZoneInfo
++
++try:
++    from zoneinfo._zoneinfo import ZoneInfo as _ZoneInfo
++except ImportError:
++    # Pyodide 314 leaves the pure-python implementation out of its stdlib
++    _ZoneInfo = None
+ 
+ from pandas.compat._optional import import_optional_dependency
+ 
+@@ -362,6 +367,9 @@ cdef tzinfo get_zoneinfo_twin(tzinfo tz):
+     -------
+     zoneinfo._zoneinfo.ZoneInfo or None
+     """
++    if _ZoneInfo is None:
++        return None
++
+     if not is_zoneinfo(tz):
+         # dateutil tzfile timezone
+         key = get_dateutil_key(tz)

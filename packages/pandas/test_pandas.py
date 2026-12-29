@@ -2,6 +2,7 @@ import random
 from typing import Any
 
 import pytest
+from pytest_pyodide import run_in_pyodide
 
 
 def generate_largish_json(n_rows: int = 91746) -> dict[str, Any]:
@@ -71,3 +72,20 @@ def test_load_largish_file(selenium_standalone, request, httpserver):
         assert df.shape == ({n_rows}, 8)
         """
     )
+
+
+@run_in_pyodide(packages=["pandas"])
+def test_zoneinfo_timezones(selenium):
+    import pandas as pd
+
+    ts = pd.Timestamp("2026-07-01 12:00", tz="Europe/Berlin")
+    assert ts.utcoffset().total_seconds() == 7200
+
+    # the clocks go forward on 29 March
+    idx = pd.date_range("2026-03-28 12:00", periods=3, freq="D", tz="Europe/Berlin")
+    assert [t.utcoffset().total_seconds() for t in idx] == [3600, 7200, 7200]
+
+    ser = pd.Series(pd.to_datetime(["2026-01-01 12:00", "2026-07-01 12:00"]))
+    ser = ser.dt.tz_localize("Europe/Berlin")
+    assert ser.dt.hour.tolist() == [12, 12]
+    assert ser.dt.tz_convert("UTC").dt.hour.tolist() == [11, 10]
