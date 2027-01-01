@@ -13,7 +13,7 @@ build:
   script: |
     export PKG_CONFIG_PATH="${WASM_LIBRARY_DIR}/lib/pkgconfig:${WASM_LIBRARY_DIR}/share/pkgconfig:${PKG_CONFIG_PATH}"
 
-    CC=emcc CXX=em++ AR=emar \
+    CC=emcc CXX=em++ AR=emar CFLAGS="${SIDE_MODULE_CFLAGS}" \
     meson setup builddir --cross-file "${MESON_CROSS_FILE}" \
       -Dblas=blis \
       -Dfabi_shim=true \
