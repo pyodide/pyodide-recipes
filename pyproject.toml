@@ -83,5 +83,6 @@ markers = [
 ]
 
 [tool.pyodide.build]
-rust_toolchain = "1.97.1"
+rust_toolchain = "1.100.1"
 rustflags = ""
+default_cross_build_env_url="https://github.com/pyodide/pyodide/releases/download/315.0.0a3/xbuildenv-315.0.0a3.tar.gz"

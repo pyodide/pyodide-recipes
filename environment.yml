@@ -2,7 +2,7 @@ name: pyodide-env
 channels:
   - conda-forge
 dependencies:
-  - python=3.14.0
+  - python=3.15.2
   - ccache
   - f2c
   # swiglpk has compatibility issue with 4.5 or upper

@@ -8,6 +8,13 @@ source:
   url: https://files.pythonhosted.org/packages/source/c/contourpy/contourpy-1.4.0.tar.gz
   sha256: 20156f5a1ac4f8ce02656e39a61e82164a3d359796dc8026f75b062783d500e1
 
+build:
+  # contourpy sets werror=true. Emscripten 6.0.3's clang enables
+  # -Wunused-template as part of -Wall, which fires in pybind11's headers and
+  # fails the build. Don't treat upstream warnings as errors.
+  backend-flags: |
+    setup-args=-Dwerror=false
+
 requirements:
   run:
     - numpy
