@@ -1,54 +1,20 @@
 package:
   name: scipy
-  version: 1.18.1
+  version: 2.0.0rc1
   tag:
     - min-scipy-stack
     - cross-build
   top-level:
     - scipy
 
-# See extra explanation in info.md
-#
-# For future reference: if you see the following errors:
-#   Declaration error: adjustable dimension on non-argument
-# or:
-#   nonconstant array size
-# you are trying to compile code that isn't written to the fortran 77 standard.
-# The line number in the error points to the last line of the problematic
-# subroutine. Try deleting it.
-
 source:
-  url: https://files.pythonhosted.org/packages/source/s/scipy/scipy-1.18.1.tar.gz
-  sha256: 52c4b7422442aba924d03ad4019852b08a92e64ea187b933135687bfe2747307
-
+  url: https://files.pythonhosted.org/packages/source/s/scipy/scipy-2.0.0rc1.tar.gz
+  sha256: d9f9349a37047c6d1d74656550c26e6b19142b87084342a0806578bf261e89df
   patches:
-    - patches/0001-gemm_-no-const.patch
-    - patches/0002-make-int-return-values.patch
-    - patches/0003-Fix-gees-calls.patch
-    - patches/0004-Remove-chla_transtype.patch
-    - patches/0005-Set-wrapper-return-type-to-int.patch
+    # Remove when https://github.com/scipy/scipy/pull/26954 is merged
+    - patches/0001-Remove-WASM-garbage-collection-and-exit-workarounds.patch
 build:
   vendor-sharedlib: true
-  # NumPy 2.1 disabled visibility for symbols outside of extension modules
-  # by default, so this breaks SciPy tests from modules that use f2py to
-  # build because they rely on the visibility of symbols in NumPy. This flag
-  # is currently used as a stop-gap measure. For more information, please see
-  # 1. https://github.com/numpy/numpy/pull/26286, and
-  # 2. https://github.com/numpy/numpy/pull/26103.
-  cflags: |
-    -DNPY_API_SYMBOL_ATTRIBUTE=__attribute__((visibility("default")))
-    -I$(WASM_LIBRARY_DIR)/include
-    -Wno-return-type
-    -DUNDERSCORE_G77
-    -fvisibility=default
-  cxxflags: |
-    -fwasm-exceptions
-    -fvisibility=default
-  ldflags: |
-    -L$(NUMPY_LIB)/core/lib/
-    -L$(NUMPY_LIB)/random/lib/
-    -fwasm-exceptions
-
   # Exclude tests via Meson's install tags functionality.
   # unvendor-tests is automatically set to false by the CI SciPy trigger, so
   # that when we want to test SciPy, we retain the tests inside the wheel
@@ -57,65 +23,11 @@ build:
   # Disable when running tests, enable when a PR is ready, i.e., building for distribution.
   backend-flags: |
     build-dir=build
-
-  # IMPORTANT: Other locations important in scipy build process:
-  # There are two files built in the "capture" pass that need patching:
-  #    _blas_subroutines.h, and _cython
-  # Scipy has a bunch of custom logic implemented in
-  # pyodide-build/pyodide_build/_f2c_fixes.py.
+    setup-args=-Dblas=blis
+    setup-args=-Dlapack=semicolon-lapack
+    setup-args=-Dconfig-output=portable
   script: |
     set -x
-    git clone https://github.com/hoodmane/f2c.git --depth 1
-    (cd f2c/src && cp makefile.u makefile && sed -i "s/gram.c:/gram.c1:/" makefile && make)
-    export F2C_PATH=$(pwd)/f2c/src/f2c
-
-    echo F2C_PATH: $F2C_PATH
-    export NPY_BLAS_LIBS="-I$WASM_LIBRARY_DIR/include $WASM_LIBRARY_DIR/lib/libopenblas.so"
-    export NPY_LAPACK_LIBS="-I$WASM_LIBRARY_DIR/include $WASM_LIBRARY_DIR/lib/libopenblas.so"
-
-    sed -i 's/void DQA/int DQA/g' scipy/integrate/__quadpack.h
-
-    # Change many functions that return void into functions that return int
-    find scipy -name "*.c*" -type f | xargs sed -i 's/extern void F_FUNC/extern int F_FUNC/g'
-
-    sed -i 's/void F_FUNC/int F_FUNC/g' scipy/odr/__odrpack.c
-    sed -i 's/^void/int/g' scipy/odr/odrpack.h
-    sed -i 's/^void/int/g' scipy/odr/__odrpack.c
-
-    # sed -i 's/void F_FUNC/int F_FUNC/g' scipy/linalg/_lapack_subroutines.h
-    sed -i 's/void/int/g' scipy/linalg/cython_blas_signatures.txt
-    sed -i 's/void/int/g' scipy/linalg/cython_lapack_signatures.txt
-    sed -i 's/void BLAS_FUNC/int BLAS_FUNC/g' scipy/linalg/src/_common_array_utils.h
-    sed -i 's/^void BLAS_FUNC/int BLAS_FUNC/g' scipy/linalg/src/_common_array_utils.hh
-
-    # Change fortran functions called in C code to return int instead of void
-    # This adhoc regex checks function names ending with _ such as `void zgetrs_(`
-    sed -i 's/void BLAS_FUNC/int BLAS_FUNC/g' scipy/sparse/linalg/_propack/PROPACK/src/include/blaslapack_declarations.h
-    sed -i 's/void ARNAUD_BLAS/int ARNAUD_BLAS/g' scipy/sparse/linalg/_eigen/arpack/arnaud/src/blaslapack_declarations.h
-    sed -i 's/void BLAS_FUNC/int BLAS_FUNC/g' scipy/integrate/src/blaslapack_declarations.h
-    sed -i 's/void[[:space:]]*BLAS_FUNC/int BLAS_FUNC/g' scipy/optimize/src/blaslapack_declarations.h
-
-    sed -i 's/^void/int/g' scipy/interpolate/src/_fitpackmodule.c
-    sed -i 's/void BLAS_FUNC/int BLAS_FUNC/g' scipy/interpolate/src/__fitpack.h
-
-    sed -i 's/extern void/extern int/g' scipy/sparse/linalg/_dsolve/SuperLU/SRC/*.{c,h}
-    sed -i 's/PUBLIC void/PUBLIC int/g' scipy/sparse/linalg/_dsolve/SuperLU/SRC/*.{c,h}
-    sed -i 's/^void/int/g' scipy/sparse/linalg/_dsolve/SuperLU/SRC/*.{c,h}
-    sed -i 's/^void/int/g' scipy/sparse/linalg/_dsolve/*.{c,h}
-    sed -i 's/void \(.\)print/int \1/g' scipy/sparse/linalg/_dsolve/SuperLU/SRC/*.{c,h}
-    sed -i 's/TYPE_GENERIC_FUNC(\(.*\), void)/TYPE_GENERIC_FUNC(\1, int)/g' scipy/sparse/linalg/_dsolve/_superluobject.h
-
-    sed -i 's/^void/int/g' scipy/optimize/_trlib/trlib_private.h
-    sed -i 's/^void/int/g' scipy/_build_utils/src/wrap_dummy_g77_abi.c
-    sed -i 's/, int)/)/g' scipy/optimize/_trlib/trlib_private.h
-    sed -i 's/, 1)/)/g' scipy/optimize/_trlib/trlib_private.h
-
-    sed -i 's/^void/int/g' scipy/spatial/qhull_misc.h
-    sed -i 's/, size_t)/)/g' scipy/spatial/qhull_misc.h
-    sed -i 's/,1)/)/g' scipy/spatial/qhull_misc.h
-
-    # Input error causes "duplicate symbol" linker errors. Empty out the file.
-    echo "" > scipy/sparse/linalg/_dsolve/SuperLU/SRC/input_error.c
 
     # https://github.com/mesonbuild/meson/blob/e542901af6e30865715d3c3c18f703910a096ec0/mesonbuild/backend/ninjabackend.py#L94
     # Prevent from using response file. The response file that meson generates is not compatible to pyodide-build
@@ -133,15 +45,10 @@ build:
 requirements:
   host:
     - numpy
-    - libopenblas
-    - libboost
+    - libblis
+    - libsemilapack
   run:
     - numpy
-  executable:
-    - gfortran
-  constraint:
-    # Getting: Error: Dynamic linking error: cannot resolve symbol pow_di
-    - meson < 1.10
 test:
   imports:
     - scipy
@@ -163,9 +70,7 @@ test:
     - scipy.linalg.lapack
     - scipy.linalg.cython_lapack
     - scipy.linalg.interpolative
-    - scipy.misc
     - scipy.ndimage
-    - scipy.odr
     - scipy.optimize
     - scipy.signal
     - scipy.signal.windows

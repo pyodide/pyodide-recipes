@@ -1,0 +1,95 @@
+From 2c93f90aa6e83a22637f2be5346cc4542e6952aa Mon Sep 17 00:00:00 2001
+From: Agriya Khetarpal <74401230+agriyakhetarpal@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 09:03:22 +0530
+Subject: [PATCH] Remove the WASM garbage collection and exit workarounds
+
+---
+ scipy/conftest.py           | 40 -------------------------------------
+ scipy/special/_testutils.py |  7 +++----
+ 2 files changed, 3 insertions(+), 44 deletions(-)
+
+diff --git a/scipy/conftest.py b/scipy/conftest.py
+index 8b41a39aa3d..a138d6a696d 100644
+--- a/scipy/conftest.py
++++ b/scipy/conftest.py
+@@ -119,24 +119,6 @@ def pytest_configure(config):
+         if not hasattr(threading, "get_native_id"):
+             threading.get_native_id = lambda: random.randint(0, 10000)
+ 
+-        # pytest's gc_collect_harder forces a GC pass during cleanup, which can
+-        # cause a fatal error from C-extension destructors under WASM. We have it
+-        # as a no-op so that pytest can finish and print its summary. Refer to
+-        # pytest_unconfigure below for how we then hand the real exit status back
+-        # to Node.js.
+-        try:
+-            import _pytest.unraisableexception
+-            _pytest.unraisableexception.gc_collect_harder = lambda *args, **kwargs: None
+-        except (ImportError, AttributeError):
+-            pass
+-
+-        # Drop when https://github.com/joblib/threadpoolctl/pull/201 makes it to
+-        # a threadpoolctl release
+-        config.addinivalue_line(
+-            "filterwarnings",
+-            "ignore:JsProxy.as_object_map:RuntimeWarning",
+-        )
+-
+ 
+ def pytest_runtest_setup(item):
+     mark = item.get_closest_marker("xslow")
+@@ -187,28 +169,6 @@ def pytest_runtest_setup(item):
+                     return
+ 
+ 
+-# Node.js reports a non-zero exit code if the interpreter hits a fatal error
+-# while finalizing (some SciPy C-extension destructors do, under WASM), even
+-# when every test passes. To hand Node.js the real pytest status, we stash it
+-# in pytest_sessionfinish (which runs after the summary is printed) and then,
+-# in pytest_unconfigure, exit via os._exit before interpreter finalization runs.
+-# This logic is brought from SciPy's Pyodide recipe via
+-# https://github.com/pyodide/pyodide-recipes/pull/619/
+-if IS_WASM:
+-    _EMSCRIPTEN_EXIT_STATUS = 0
+-
+-    @pytest.hookimpl(trylast=True)
+-    def pytest_sessionfinish(session, exitstatus):
+-        global _EMSCRIPTEN_EXIT_STATUS
+-        _EMSCRIPTEN_EXIT_STATUS = int(exitstatus)
+-
+-    def pytest_unconfigure(config):
+-        import os
+-        sys.stdout.flush()
+-        sys.stderr.flush()
+-        os._exit(_EMSCRIPTEN_EXIT_STATUS)
+-
+-
+ @pytest.fixture(scope="function", autouse=True)
+ def check_fpu_mode(request):
+     """
+diff --git a/scipy/special/_testutils.py b/scipy/special/_testutils.py
+index 3ff4130dc3e..3a3f2f99746 100644
+--- a/scipy/special/_testutils.py
++++ b/scipy/special/_testutils.py
+@@ -1,6 +1,5 @@
+ import os
+ import functools
+-import operator
+ from scipy._external.packaging_version import version
+ 
+ import numpy as np
+@@ -174,9 +173,9 @@ class FuncData:
+ 
+     def check(self, data=None, dtype=None, dtypes=None):
+         """Check the special function against the data."""
+-        __tracebackhide__ = operator.methodcaller(
+-            'errisinstance', AssertionError
+-        )
++        # avoid operator.methodcaller (python/cpython#156762)
++        def __tracebackhide__(excinfo):
++            return excinfo.errisinstance(AssertionError)
+ 
+         if self.knownfailure:
+             pytest.xfail(reason=self.knownfailure)
+-- 
+2.55.0
+
