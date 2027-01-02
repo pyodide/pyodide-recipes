@@ -12,7 +12,7 @@ build:
   type: static_library
   script: |
     emconfigure ./configure \
-        CFLAGS="-fPIC" \
+        CFLAGS="${SIDE_MODULE_CFLAGS}" \
         CC_FOR_BUILD="cc" \
         --host=wasm32-unknown-emscripten \
         --build=$(./config.guess) \

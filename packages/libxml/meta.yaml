@@ -17,7 +17,7 @@ build:
   type: static_library
   script: |
     emconfigure ./configure \
-        CFLAGS="-fPIC" \
+        CFLAGS="${SIDE_MODULE_CFLAGS}" \
         --disable-dependency-tracking \
         --disable-shared \
         --without-python \

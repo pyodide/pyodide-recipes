@@ -22,7 +22,7 @@ build:
     export ROOT_DIR="$(pwd)"
 
     CPPFLAGS="-I${WASM_LIBRARY_DIR}/include" \
-    CFLAGS="-fPIC" \
+    CFLAGS="${SIDE_MODULE_CFLAGS}" \
     LDFLAGS="-L${WASM_LIBRARY_DIR}/lib" \
     LIBS="-lssl -lcrypto" \
     FLEX=true \

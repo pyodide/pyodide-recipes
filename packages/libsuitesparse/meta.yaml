@@ -26,6 +26,7 @@ build:
     # UNAME=Linux: the Makefiles otherwise detect the build machine (e.g.
     # Darwin -> install_name_tool, .dylib).
     emmake make -j ${PYODIDE_JOBS:-3} install \
+      OPTIMIZATION="${SIDE_MODULE_CFLAGS}" \
       LDFLAGS="${SIDE_MODULE_LDFLAGS} -L${WASM_LIBRARY_DIR}/lib " \
       BLAS="${WASM_LIBRARY_DIR}/lib/libopenblas.so" \
       LAPACK="${WASM_LIBRARY_DIR}/lib/libopenblas.so" \

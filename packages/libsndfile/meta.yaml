@@ -36,7 +36,7 @@ build:
     # Only required to find libmp3lame because it has no pkg-config
     export CPPFLAGS="-I${WASM_LIBRARY_DIR}/include/"
     export LDFLAGS="-L${WASM_LIBRARY_DIR}/lib/"
-    emconfigure ./configure --with-pic --disable-full-suite --disable-shared --disable-sqlite --disable-alsa --prefix=${WASM_LIBRARY_DIR}
+    emconfigure ./configure CFLAGS="${SIDE_MODULE_CFLAGS}" --with-pic --disable-full-suite --disable-shared --disable-sqlite --disable-alsa --prefix=${WASM_LIBRARY_DIR}
     emmake make -j ${PYODIDE_JOBS:-3} src/libsndfile.la
     emmake make install
 about:
