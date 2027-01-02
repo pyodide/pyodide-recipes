@@ -15,6 +15,7 @@ build:
     # infers so that macOS hosts do not get Darwin linker flags.
     emconfigure ./configure \
       --extra-cflags="-fPIC" \
+      --optflags="${SIDE_MODULE_CFLAGS}" \
       --disable-asm \
       --disable-x86asm \
       --disable-inline-asm \

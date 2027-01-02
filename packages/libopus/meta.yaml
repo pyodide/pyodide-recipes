@@ -11,7 +11,7 @@ source:
 build:
   type: static_library
   script: |
-    emconfigure ./configure --with-pic --disable-shared --prefix=${WASM_LIBRARY_DIR} --disable-rtcd --disable-stack-protector
+    emconfigure ./configure CFLAGS="${SIDE_MODULE_CFLAGS}" --with-pic --disable-shared --prefix=${WASM_LIBRARY_DIR} --disable-rtcd --disable-stack-protector
     emmake make -j ${PYODIDE_JOBS:-3}
     emmake make install
 about:

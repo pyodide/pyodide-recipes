@@ -15,7 +15,7 @@ build:
     embuilder build ogg --pic
     export CPPFLAGS="--use-port=ogg"
     export LDFLAGS="--use-port=ogg"
-    emconfigure ./configure --with-pic --disable-shared --prefix=${WASM_LIBRARY_DIR}
+    emconfigure ./configure CFLAGS="${SIDE_MODULE_CFLAGS}" CXXFLAGS="${SIDE_MODULE_CXXFLAGS}" --with-pic --disable-shared --prefix=${WASM_LIBRARY_DIR}
     emmake make -j ${PYODIDE_JOBS:-3}
     emmake make install
 about:
