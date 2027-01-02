@@ -17,7 +17,7 @@ build:
 
   script: |
     emconfigure ./configure \
-        CFLAGS="-fPIC" \
+        CFLAGS="${SIDE_MODULE_CFLAGS}" \
         --disable-dependency-tracking \
         --disable-shared \
         --without-python \

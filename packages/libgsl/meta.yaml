@@ -11,7 +11,7 @@ build:
   type: static_library
   script: |
     emconfigure ./configure \
-        CFLAGS="-fPIC" \
+        CFLAGS="${SIDE_MODULE_CFLAGS}" \
         --prefix=${WASM_LIBRARY_DIR} \
         --disable-dependency-tracking \
         --disable-shared

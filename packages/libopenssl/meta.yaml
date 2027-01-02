@@ -16,7 +16,7 @@ build:
   script: |
     export INSTALL_DIR=${WASM_LIBRARY_DIR}
 
-    CFLAGS="-fPIC -fvisibility=hidden" emconfigure ./Configure linux-generic32 \
+    CFLAGS="${SIDE_MODULE_CFLAGS} -fvisibility=hidden" emconfigure ./Configure linux-generic32 \
       no-shared \
       no-asm \
       no-tests \

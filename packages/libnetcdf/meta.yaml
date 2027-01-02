@@ -38,8 +38,8 @@ build:
       --disable-utilities \
       --disable-testsets \
       --disable-shared \
-      CFLAGS="-fPIC -I${WASM_LIBRARY_DIR}/include -s USE_ZLIB=1" \
-      CXXFLAGS="-fPIC -I${WASM_LIBRARY_DIR}/include -s USE_ZLIB=1" \
+      CFLAGS="${SIDE_MODULE_CFLAGS} -I${WASM_LIBRARY_DIR}/include -s USE_ZLIB=1" \
+      CXXFLAGS="${SIDE_MODULE_CXXFLAGS} -I${WASM_LIBRARY_DIR}/include -s USE_ZLIB=1" \
       LDFLAGS="-fPIC -s USE_ZLIB=1"
 
     emmake make -j ${PYODIDE_JOBS:-3} LDFLAGS="-avoid-version -L${WASM_LIBRARY_DIR}/lib"
