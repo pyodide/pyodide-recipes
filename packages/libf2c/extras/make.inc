@@ -25,7 +25,7 @@ PLAT = _WA
 #CC        = gcc  # inherit $CC from emmake
 # if no wrapping of the blas library is needed, uncomment next line
 #CC        = gcc -DNO_BLAS_WRAP
-CFLAGS    = -O3 -I$(TOPDIR)/INCLUDE -fPIC -DNO_BLAS_WRAP
+CFLAGS    = $(SIDE_MODULE_CFLAGS) -I$(TOPDIR)/INCLUDE -DNO_BLAS_WRAP
 LDFLAGS	  = -O3
 LOADER    = $(CC)
 LOADOPTS  =
